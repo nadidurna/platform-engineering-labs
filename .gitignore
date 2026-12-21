@@ -1,0 +1,21 @@
+# Keys, certificates, and credentials
+*.key
+*.pem
+*.crt
+*.csr
+*.srl
+*.pub
+tls/
+.env
+.env.*
+
+# Generated lab artifacts
+cosign.key
+cosign.pub
+signing-config.json
+sbom*.json
+slsa-v1.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
