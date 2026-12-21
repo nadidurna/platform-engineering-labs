@@ -1,0 +1,27 @@
+admissionController:
+  replicas: 1
+  extraVolumes:
+    - name: ff-local-ca
+      configMap:
+        name: ff-local-ca
+  extraVolumeMounts:
+    - name: ff-local-ca
+      mountPath: /etc/ssl/ff-ca
+      readOnly: true
+  container:
+    extraEnvVars:
+      - name: SSL_CERT_FILE
+        value: /etc/ssl/ff-ca/ca.crt
+backgroundController:
+  replicas: 1
+cleanupController:
+  replicas: 1
+reportsController:
+  replicas: 1
+features:
+  registryClient:
+    allowInsecure: false
+  policyExceptions:
+    enabled: true
+    # In production, restrict exceptions to a security-team-owned namespace:
+    # namespace: kyverno-exceptions

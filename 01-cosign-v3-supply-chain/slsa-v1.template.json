@@ -1,0 +1,18 @@
+{
+  "buildDefinition": {
+    "buildType": "https://example.local/wsl2-docker-build/v1",
+    "externalParameters": {
+      "source": "cosign-v3-supply-chain-lab",
+      "ref": "app:v1"
+    },
+    "resolvedDependencies": []
+  },
+  "runDetails": {
+    "builder": {
+      "id": "https://example.local/builders/wsl2-local"
+    },
+    "metadata": {
+      "invocationId": "replace-with-build-id"
+    }
+  }
+}
