@@ -1,0 +1,59 @@
+name: validate
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**", "chore/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check shell script syntax
+        run: |
+          set -euo pipefail
+          find . -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+
+      - name: Validate YAML and JSON syntax
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          try:
+              import yaml
+          except ImportError:
+              import subprocess
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pyyaml"])
+              import yaml
+
+          errors = 0
+          for p in sorted(pathlib.Path(".").rglob("*")):
+              if ".git" in p.parts or not p.is_file():
+                  continue
+              if p.suffix in {".yaml", ".yml"}:
+                  try:
+                      list(yaml.safe_load_all(p.read_text(encoding="utf-8")))
+                  except Exception as exc:
+                      print(f"YAML ERROR in {p}: {exc}")
+                      errors += 1
+              elif p.suffix == ".json":
+                  try:
+                      json.loads(p.read_text(encoding="utf-8"))
+                  except Exception as exc:
+                      print(f"JSON ERROR in {p}: {exc}")
+                      errors += 1
+          if errors:
+              sys.exit(1)
+          print("All YAML/JSON files parsed cleanly.")
+          PY
+
+      - name: Block committed private keys or certificates
+        run: |
+          set -euo pipefail
+          if git grep -nE "BEGIN (ENCRYPTED SIGSTORE |RSA |EC |OPENSSH )?PRIVATE KEY" -- ':!.github/workflows/validate.yml'; then
+            echo "ERROR: Private key material detected in repository."
+            exit 1
+          fi
+          echo "No private key headers found."
