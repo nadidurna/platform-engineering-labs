@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ff-platform-demo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nadidurna/platform-engineering-labs.git
+    targetRevision: main
+    path: 04-argocd-vault-eso/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ff-lab
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
